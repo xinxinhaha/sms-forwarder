@@ -1,0 +1,6 @@
+id=smsforwarder_privapp
+name=SmsForwarder PrivApp
+version=1.0
+versionCode=1
+author=Dx
+description=Install SMS Forwarder as system priv-app (persistent, unkillable). Delete this folder to uninstall.
