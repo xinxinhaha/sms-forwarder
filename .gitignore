@@ -3,7 +3,6 @@
 build/
 app/build/
 *.apk
-!dist/SmsForwarder.apk
 
 # Local machine config
 local.properties
