@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="20dp">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="短信全量转发器"
+            android:textSize="24sp"
+            android:textStyle="bold"
+            android:layout_marginBottom="16dp" />
+
+        <TextView
+            android:id="@+id/tv_status"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textSize="15sp"
+            android:layout_marginBottom="20dp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="转发目标号码（支持多个，逗号分隔）："
+            android:textSize="14sp" />
+
+        <EditText
+            android:id="@+id/et_targets"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="例如 13800138000"
+            android:inputType="phone"
+            android:layout_marginTop="6dp"
+            android:layout_marginBottom="16dp" />
+
+        <Button
+            android:id="@+id/btn_save"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="保存并开启转发"
+            android:textSize="16sp" />
+
+        <Button
+            android:id="@+id/btn_test"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="发送测试消息"
+            android:textSize="16sp"
+            android:layout_marginTop="8dp" />
+
+        <Button
+            android:id="@+id/btn_kill"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="停止转发并清除进程"
+            android:textSize="16sp"
+            android:layout_marginTop="8dp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textSize="13sp"
+            android:textColor="#888888"
+            android:layout_marginTop="24dp"
+            android:text="说明：\n· 开启后手机收到的所有短信（含验证码）都会以短信形式转发到目标号码。\n· 发送失败自动重试，重启后自动补发。\n· 「停止转发并清除进程」点击后转发彻底停止；重新打开本 App 点保存才会恢复。\n· 本 App 装为系统 priv-app（persistent），任务管理器无法清除。" />
+    </LinearLayout>
+</ScrollView>
