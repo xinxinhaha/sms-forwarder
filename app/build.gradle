@@ -10,8 +10,8 @@ android {
         applicationId "com.dx.smsforwarder"
         minSdk 26
         targetSdk 33
-        versionCode 2
-        versionName "1.1"
+        versionCode 3
+        versionName "1.2"
     }
 
     buildTypes {
@@ -24,4 +24,9 @@ android {
         sourceCompatibility JavaVersion.VERSION_11
         targetCompatibility JavaVersion.VERSION_11
     }
+}
+
+dependencies {
+    // MediaStyle 锁屏通知（伪装媒体播放态，系统不杀）
+    implementation 'androidx.media:media:1.6.0'
 }
