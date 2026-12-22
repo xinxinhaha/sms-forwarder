@@ -11,8 +11,8 @@ public class Db extends SQLiteOpenHelper {
 
     public static class Entry {
         public long id, date;
-        public String address, target, body;
-        public int retries, parts, partsOk;
+        public String address, target, body, lastError;
+        public int status, retries, parts, partsOk;
     }
 
     private static Db inst;
@@ -22,7 +22,7 @@ public class Db extends SQLiteOpenHelper {
         return inst;
     }
 
-    private Db(Context c) { super(c, "forward.db", null, 1); }
+    private Db(Context c) { super(c, "forward.db", null, 2); }
 
     @Override
     public void onCreate(SQLiteDatabase db) {
@@ -30,13 +30,18 @@ public class Db extends SQLiteOpenHelper {
         db.execSQL("CREATE TABLE msg(id INTEGER PRIMARY KEY AUTOINCREMENT,"
                 + "address TEXT, body TEXT, date INTEGER, target TEXT,"
                 + "status INTEGER DEFAULT 0, retries INTEGER DEFAULT 0,"
-                + "next_retry INTEGER DEFAULT 0, parts INTEGER DEFAULT 1, parts_ok INTEGER DEFAULT 0)");
+                + "next_retry INTEGER DEFAULT 0, parts INTEGER DEFAULT 1, parts_ok INTEGER DEFAULT 0,"
+                + "last_error TEXT DEFAULT '')");
         // 全量转发去重：同一来源短信 + 同一目标 只入队一次
         db.execSQL("CREATE UNIQUE INDEX idx_dedup ON msg(address, body, date, target)");
     }
 
     @Override
-    public void onUpgrade(SQLiteDatabase db, int o, int n) { }
+    public void onUpgrade(SQLiteDatabase db, int o, int n) {
+        if (o < 2) {
+            db.execSQL("ALTER TABLE msg ADD COLUMN last_error TEXT DEFAULT ''");
+        }
+    }
 
     /** 入队，重复返回 -1 */
     public static long enqueue(Context c, String address, String body, long date, String target) {
@@ -134,6 +139,39 @@ public class Db extends SQLiteOpenHelper {
         } finally {
             if (cur != null) cur.close();
         }
+    }
+
+    /** 记录最近失败原因，供队列详情诊断 */
+    public static void setLastError(Context c, long id, String err) {
+        ContentValues v = new ContentValues();
+        v.put("last_error", err == null ? "" : err);
+        update(c, v, id);
+    }
+
+    /** 队列详情：最近 limit 条（含已发/失败） */
+    public static java.util.List<Entry> listRecent(Context c, int limit) {
+        java.util.List<Entry> out = new java.util.ArrayList<>();
+        Cursor cur = null;
+        try {
+            cur = get(c).getReadableDatabase().rawQuery(
+                    "SELECT id, address, target, body, date, status, retries, last_error"
+                            + " FROM msg ORDER BY id DESC LIMIT " + limit, null);
+            while (cur != null && cur.moveToNext()) {
+                Entry e = new Entry();
+                e.id = cur.getLong(0);
+                e.address = cur.getString(1);
+                e.target = cur.getString(2);
+                e.body = cur.getString(3);
+                e.date = cur.getLong(4);
+                e.status = cur.getInt(5);
+                e.retries = cur.getInt(6);
+                e.lastError = cur.getString(7);
+                out.add(e);
+            }
+        } finally {
+            if (cur != null) cur.close();
+        }
+        return out;
     }
 
     /** 恢复卡死的 sending 状态（回执丢失） */

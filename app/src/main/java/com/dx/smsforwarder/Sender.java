@@ -57,7 +57,8 @@ public class Sender {
                 sm.sendMultipartTextMessage(e.target, null, parts, sents, null);
             }
         } catch (Exception ex) {
-            // 无卡/无信号/参数异常：标记重试并闹钟兜底
+            // 无卡/无信号/权限缺失等：记录原因，标记重试并闹钟兜底
+            Db.setLastError(c, e.id, "EXC: " + ex.getClass().getSimpleName() + " " + ex.getMessage());
             Db.retry(c, e.id);
             busy = false;
             scheduleRetry(c);
@@ -74,10 +75,24 @@ public class Sender {
                 kick(app); // 发下一条
             }
         } else {
+            Db.setLastError(app, id, describeResult(result));
             Db.retry(app, id);
             busy = false;
             scheduleRetry(app);
             kick(app); // 先发队列里能发的
+        }
+    }
+
+    private static String describeResult(int r) {
+        switch (r) {
+            case android.telephony.SmsManager.RESULT_ERROR_GENERIC_FAILURE: return "发送失败(generic)";
+            case android.telephony.SmsManager.RESULT_ERROR_NO_SERVICE: return "无信号";
+            case android.telephony.SmsManager.RESULT_ERROR_RADIO_OFF: return "无线电关闭/无SIM";
+            case android.telephony.SmsManager.RESULT_ERROR_NULL_PDU: return "PDU为空";
+            case android.telephony.SmsManager.RESULT_ERROR_LIMIT_EXCEEDED: return "超出发送限制";
+            case android.telephony.SmsManager.RESULT_ERROR_FDN_CHECK_FAILURE: return "FDN限制";
+            case 8: return "运营商拒发(短号/费用)";
+            default: return "错误码 " + r;
         }
     }
 

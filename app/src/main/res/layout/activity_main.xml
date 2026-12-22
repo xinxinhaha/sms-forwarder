@@ -47,10 +47,34 @@
             android:textSize="16sp" />
 
         <Button
+            android:id="@+id/btn_queue"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="查看队列（详情/失败原因）"
+            android:textSize="16sp"
+            android:layout_marginTop="8dp" />
+
+        <Button
+            android:id="@+id/btn_history"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="转发历史短信（收件箱）"
+            android:textSize="16sp"
+            android:layout_marginTop="8dp" />
+
+        <Button
             android:id="@+id/btn_test"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="发送测试消息"
+            android:textSize="16sp"
+            android:layout_marginTop="8dp" />
+
+        <Button
+            android:id="@+id/btn_root"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="一键 root 保活（装系统级+守护进程）"
             android:textSize="16sp"
             android:layout_marginTop="8dp" />
 
