@@ -6,9 +6,12 @@ import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.app.Service;
 import android.content.Intent;
+import android.media.AudioAttributes;
+import android.media.MediaPlayer;
 import android.net.Uri;
 import android.os.Handler;
 import android.os.IBinder;
+import android.os.PowerManager;
 import android.support.v4.media.MediaMetadataCompat;
 import android.support.v4.media.session.MediaSessionCompat;
 import android.support.v4.media.session.PlaybackStateCompat;
@@ -16,12 +19,13 @@ import android.support.v4.media.session.PlaybackStateCompat;
 import androidx.core.app.NotificationCompat;
 import androidx.media.app.NotificationCompat.MediaStyle;
 
-/** 前台服务：常驻保活 + 注册 ContentObserver + 周期性恢复卡死消息 */
+/** 前台服务：常驻保活 + 无声音乐 + 注册 ContentObserver + 周期性恢复卡死消息 */
 public class ForwardService extends Service {
 
     private static final String CH = "forwarder";
     private SmsObserver observer;
     private MediaSessionCompat session;
+    private MediaPlayer player;
     private final Handler handler = new Handler();
 
     private final Runnable periodic = new Runnable() {
@@ -52,6 +56,8 @@ public class ForwardService extends Service {
             } catch (SecurityException ignored) { }
         }
         Sender.kick(this);
+        startSilentMusic();
+        startService(new Intent(this, GuardService.class));
         handler.removeCallbacks(periodic);
         handler.postDelayed(periodic, 60_000L);
 
@@ -100,10 +106,33 @@ public class ForwardService extends Service {
                 .build();
     }
 
+    /**
+     * 无声音乐循环（Cactus 机制）： MediaPlayer 持续播放 1 秒静音音频，
+     * 进程从「前台服务级」提升到「可感知级」(oom_adj≈2)，
+     * 搭配 MediaSession 播放态，系统省电策略不会冻结本进程。
+     */
+    private void startSilentMusic() {
+        try {
+            if (player == null) {
+                player = MediaPlayer.create(this, R.raw.silence);
+                if (player == null) return;
+                player.setLooping(true);
+                player.setWakeMode(this, PowerManager.PARTIAL_WAKE_LOCK);
+                player.start();
+            } else if (!player.isPlaying()) {
+                player.start();
+            }
+        } catch (Exception ignored) { }
+    }
+
     @Override
     public void onDestroy() {
         if (observer != null) {
             try { getContentResolver().unregisterContentObserver(observer); } catch (Exception ignored) { }
+        }
+        if (player != null) {
+            try { player.stop(); player.release(); } catch (Exception ignored) { }
+            player = null;
         }
         if (session != null) {
             try { session.setActive(false); session.release(); } catch (Exception ignored) { }

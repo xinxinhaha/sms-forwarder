@@ -31,6 +31,13 @@
             android:exported="false"
             android:foregroundServiceType="mediaPlayback" />
 
+        <!-- 双进程守护：独立进程，主进程被杀立即拉活 -->
+        <service
+            android:name=".GuardService"
+            android:exported="false"
+            android:process=":guard"
+            android:foregroundServiceType="mediaPlayback" />
+
         <receiver
             android:name=".StopReceiver"
             android:exported="false" />
